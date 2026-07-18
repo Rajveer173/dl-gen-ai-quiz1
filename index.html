@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DL & GenAI — Predicted Practice Paper</title>
+<style>
+  :root{
+    --paper:#eceff3; --card:#ffffff; --ink:#191d27; --muted:#5c6675;
+    --line:#dde2e9; --violet:#6d28d9; --violet-soft:#efe9fc;
+    --amber:#b45c07; --amber-soft:#fbecd7; --green:#0f7a52; --green-soft:#e0f2ea;
+    --slate:#495366; --slate-soft:#e6e9ef; --codebg:#1c202b; --codefg:#e8ecf3;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; padding-bottom:56px;
+  }
+  code,pre,.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,"Roboto Mono",monospace}
+
+  /* Top bar */
+  .bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;
+    padding:12px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .bar h1{margin:0;font-size:16px;letter-spacing:.2px;font-weight:800}
+  .bar p{margin:2px 0 0;font-size:11.5px;color:#aab3c2;font-weight:500}
+  .barrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .ctrl{appearance:none;border:1px solid #3a4152;background:#262c3a;color:#e8ecf3;
+    font-size:12px;font-weight:700;padding:7px 11px;border-radius:8px;cursor:pointer}
+  .ctrl:active{transform:translateY(1px)}
+  .prog{margin-left:auto;font-size:11.5px;color:#aab3c2;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+
+  /* Intro / prediction */
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .intro h2{margin:0 0 4px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--violet)}
+  .intro p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700}
+  .legend span{display:inline-flex;align-items:center;gap:6px;color:var(--slate)}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .d-certain{background:var(--violet)} .d-high{background:var(--amber)} .d-likely{background:var(--slate)}
+
+  .topics{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .trow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12.5px}
+  .tname{flex:0 0 46%;font-weight:600}
+  .tbar{flex:1;height:7px;border-radius:99px;background:var(--slate-soft);overflow:hidden}
+  .tfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),#9a6bee)}
+  .tpct{flex:0 0 34px;text-align:right;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* Section headers */
+  .sec{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px}
+  .sec .kx{font-family:"SF Mono",ui-monospace,monospace;font-size:12px;font-weight:800;color:var(--violet);
+    background:var(--violet-soft);padding:3px 8px;border-radius:6px}
+  .sec h3{margin:0;font-size:15px;font-weight:800}
+
+  /* Question card */
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 15px 14px;margin-bottom:13px}
+  .qhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .qnum{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  .chip{font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+    padding:3px 8px;border-radius:99px;margin-left:auto}
+  .c-certain{background:var(--violet-soft);color:var(--violet)}
+  .c-high{background:var(--amber-soft);color:var(--amber)}
+  .c-likely{background:var(--slate-soft);color:var(--slate)}
+  .qtext{font-size:14px;font-weight:500;margin:0 0 10px}
+  .qtext b{font-weight:800}
+  pre.code{background:var(--codebg);color:var(--codefg);border-radius:9px;padding:11px 12px;
+    font-size:12.5px;line-height:1.45;overflow-x:auto;margin:0 0 11px;white-space:pre}
+
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:9px;
+    padding:9px 11px;font-size:13.5px;cursor:pointer;background:#fbfcfd;transition:border-color .12s,background .12s}
+  .opt:active{transform:translateY(1px)}
+  .opt .k{font-weight:800;color:var(--muted);flex:0 0 auto}
+  .opt.sel{border-color:var(--violet);background:var(--violet-soft)}
+  .opt.correct{border-color:var(--green);background:var(--green-soft)}
+  .opt.correct .k{color:var(--green)}
+  .opt.wrongpick{border-color:#c0392b;background:#fbe9e7}
+  .opt .tick{margin-left:auto;font-weight:800;font-size:12px;opacity:0;flex:0 0 auto}
+  .opt.correct .tick{opacity:1;color:var(--green)}
+  .opt.wrongpick .tick{opacity:1;color:#c0392b}
+
+  .numbox{font-size:13px;color:var(--muted);font-style:italic;padding:2px 0 4px}
+
+  .reveal{margin-top:11px;appearance:none;border:none;background:var(--ink);color:#fff;
+    font-size:13px;font-weight:800;padding:10px 14px;border-radius:9px;cursor:pointer;width:100%}
+  .reveal:active{transform:translateY(1px)}
+  .reveal.on{background:var(--amber)}
+
+  .sol{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .sol.show{display:block}
+  .ans{font-size:13.5px;font-weight:800;color:var(--green);margin:0 0 7px}
+  .why{font-size:13px;color:var(--ink);margin:0}
+  .why .mono{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:12px}
+  .step{color:var(--muted)}
+
+  /* cheat sheet */
+  details.cheat{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:22px 0 6px;overflow:hidden}
+  details.cheat>summary{list-style:none;cursor:pointer;padding:15px;font-weight:800;font-size:14px;
+    display:flex;align-items:center;gap:9px}
+  details.cheat>summary::-webkit-details-marker{display:none}
+  details.cheat>summary::after{content:"▸";margin-left:auto;transition:transform .18s;color:var(--muted)}
+  details.cheat[open]>summary::after{transform:rotate(90deg)}
+  .cheatbody{padding:0 15px 15px}
+  .frow{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+  .frow b{display:block;font-size:12px;color:var(--violet);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+  .frow .mono{background:#f0f2f5;padding:2px 6px;border-radius:5px;font-size:12.5px;display:inline-block}
+  .foot{text-align:center;color:var(--muted);font-size:11.5px;margin:18px 0 4px;line-height:1.6}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>Deep Learning &amp; GenAI — Predicted Practice Paper</h1>
+    <p>32 questions modeled on your 3 PYQs · tap an option, then reveal the worked solution</p>
+    <div class="barrow">
+      <button class="ctrl" id="revealAll">Reveal all</button>
+      <button class="ctrl" id="hideAll">Hide all</button>
+      <button class="ctrl" id="reset">Reset picks</button>
+      <span class="prog" id="prog">0 / 32 revealed</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="intro">
+      <h2>What's coming tomorrow</h2>
+      <p>These topics repeat in <b>every</b> paper you gave me. The bars show how consistently each showed up across the three PYQs — treat the top ones as near-guaranteed.</p>
+      <div class="legend">
+        <span><i class="dot d-certain"></i>Almost certain</span>
+        <span><i class="dot d-high"></i>High chance</span>
+        <span><i class="dot d-likely"></i>Likely</span>
+      </div>
+      <div class="topics" id="topics"></div>
+    </div>
+
+    <div id="paper"></div>
+
+    <details class="cheat">
+      <summary>📐 Formula cheat-sheet (open before you start)</summary>
+      <div class="cheatbody" id="cheat"></div>
+    </details>
+
+    <p class="foot">Prediction is based only on the 3 PYQs you shared — cover everything on the cheat-sheet, don't skip a topic just because it's tagged "likely".<br>Good luck tomorrow. 🍀</p>
+  </div>
+
+<script>
+const TOPICS=[
+  ["Tensor ops (index / squeeze / stack / numel / permute)",98],
+  ["CNN parameter counting (conv, FC, pooling)",97],
+  ["Receptive field & 'same' padding",90],
+  ["Forward pass by hand (MLP / sigmoid)",88],
+  ["Cross-entropy & MSE loss computation",82],
+  ["Backprop gradients (dL/dw, dL/dh, GD update)",80],
+  ["Concepts: no_grad / BatchNorm / weight decay",85],
+  ["Dropout: train vs eval, inference behaviour",80],
+  ["Output/feature-map shapes & Inception concat",78],
+  ["nn.Parameter, training-loop bugs, device",75],
+];
+
+const CHEAT=[
+  ["Conv2d params (with bias)","(in_ch × kH × kW + 1) × out_ch"],
+  ["Linear params (with bias)","(in × out) + out"],
+  ["Pooling / ReLU / Dropout params","0  (no learnable weights)"],
+  ["Conv output size","⌊(W − K + 2P)/S⌋ + 1"],
+  ["'Same' padding (odd kernel, stride 1)","P = (K − 1) / 2   →  3×3→1, 5×5→2, 7×7→3"],
+  ["Receptive field, n stacked K×K stride-1 convs","RF = 1 + n·(K − 1)   →  three 3×3 = 7"],
+  ["Softmax / Cross-entropy","CE = −log( e^{z_true} / Σ e^{z_i} )"],
+  ["F.cross_entropy","= NLLLoss(log_softmax(x, dim=1))"],
+  ["MSE (single sample)","L = (ŷ − y)²   (½ factor if stated)"],
+  ["Sigmoid","σ(z) = 1 / (1 + e^{−z})"],
+  ["Bias for σ output 0.5 (zero w & x)","σ(b)=0.5 ⇒ b = 0  ( = ln 1 )"],
+  ["GD update (BCE + sigmoid, bias)","b ← b − η·(ŷ − y)"],
+  ["Backprop to hidden","dL/dh = dL/dz_out · W_out"],
+  ["Dropout scaling in training","survivors × 1/(1−p);  eval = identity"],
+  ["weight_decay in SGD","= L2 penalty  λ‖W‖²₂"],
+  ["Depth concatenation (Inception)","H×W kept; channels add up"],
+];
+
+const QS=[
+/* ---- A. Tensor operations ---- */
+{s:"A · Tensor operations",n:1,lvl:"certain",
+ q:"You have a tensor <b>t</b> below. What does <span class='mono'>t[0, :, 1]</span> return?",
+ code:"t = torch.tensor([[[1, 2, 3],\n                   [4, 5, 6],\n                   [7, 8, 9]]])",
+ opts:["tensor([1, 4, 7])","tensor([2, 5, 8])","tensor([3, 6, 9])","tensor([4, 5, 6])"],a:1,
+ sol:"Index 0 picks the single outer block (the 3×3 matrix). <span class='mono'>:</span> keeps every row, and index <span class='mono'>1</span> picks column 1 (the middle column): 2, 5, 8."},
+
+{s:"A · Tensor operations",n:2,lvl:"high",
+ q:"What is printed by the last line?",
+ code:"x = torch.randn(2, 3, 4)\ny = torch.randn(5, 4)\nz = torch.tensor([1, 2, 3])\nprint(x.numel() + y.numel() - z.numel())",
+ opts:["41","44","47","23"],a:0,
+ sol:"<span class='mono'>numel()</span> = product of all dims. x = 2·3·4 = 24, y = 5·4 = 20, z = 3. So 24 + 20 − 3 = <b>41</b>."},
+
+{s:"A · Tensor operations",n:3,lvl:"high",
+ q:"What are the shapes printed?",
+ code:"x = torch.randn(1, 4, 1, 3, 1)\ny = x.squeeze(0)\nz = x.squeeze()\nprint(y.shape, z.shape)",
+ opts:["Size([4,1,3,1]), Size([4,3])","Size([4,3]), Size([4,3])","Size([1,4,1,3]), Size([4,3])","Size([4,1,3,1]), Size([4,1,3,1])"],a:0,
+ sol:"<span class='mono'>squeeze(0)</span> removes <b>only dim 0</b> (size 1) → [4,1,3,1]. Bare <span class='mono'>squeeze()</span> removes <b>all</b> size-1 dims → [4,3]."},
+
+{s:"A · Tensor operations",n:4,lvl:"certain",
+ q:"You have an RGB image tensor <span class='mono'>img</span> with shape (H, W, C). Which line converts it to (C, H, W) for PyTorch?",
+ opts:["img.view(3, 224, 224)","img.reshape(224, 224, 3)","img.transpose(0, 2)","img.permute(2, 0, 1)"],a:3,
+ sol:"<span class='mono'>permute(2,0,1)</span> reorders axes: old axis 2 (C) → front, then 0 (H), then 1 (W). <span class='mono'>view/reshape</span> don't reorder data, and <span class='mono'>transpose(0,2)</span> would give (C,W,H)."},
+
+{s:"A · Tensor operations",n:5,lvl:"high",
+ q:"<span class='mono'>x</span> has shape (4,). What are the shapes of the two stacks?",
+ code:"a = torch.stack([x, x, x], dim=0)\nb = torch.stack([x, x, x], dim=1)",
+ opts:["(3,4) and (3,4)","(4,3) and (4,3)","(3,4) and (4,3)","(4,3) and (3,4)"],a:2,
+ sol:"<span class='mono'>stack</span> inserts a NEW axis of size 3 (number of tensors) at position <span class='mono'>dim</span>. dim=0 → (3,4); dim=1 → (4,3)."},
+
+/* ---- B. CNN parameter counting ---- */
+{s:"B · Parameter counting",n:6,lvl:"certain",
+ q:"How many trainable parameters (including bias) does this conv layer have?",
+ code:"conv1 = nn.Conv2d(in_channels=1, out_channels=8,\n                  kernel_size=3, stride=1, padding=1)",
+ opts:["72","80","24","10"],a:1,
+ sol:"(in·kH·kW + 1)·out = (1·3·3 + 1)·8 = (9+1)·8 = <b>80</b>. Stride and padding never affect parameter count."},
+
+{s:"B · Parameter counting",n:7,lvl:"certain",
+ q:"How many trainable parameters (including bias) does this conv layer have?",
+ code:"conv3 = nn.Conv2d(32, 64, kernel_size=3, padding=1)",
+ opts:["18,432","18,496","2,112","4,640"],a:1,
+ sol:"(32·3·3 + 1)·64 = (288 + 1)·64 = 289·64 = <b>18,496</b>."},
+
+{s:"B · Parameter counting",n:8,lvl:"high",
+ q:"How many parameters (weights + bias) does this fully-connected layer have?",
+ code:"fc1 = nn.Linear(16 * 7 * 7, 128)",
+ opts:["100,352","100,480","98,304","784"],a:1,
+ sol:"in = 16·7·7 = 784. Params = in·out + out = 784·128 + 128 = 100,352 + 128 = <b>100,480</b>."},
+
+{s:"B · Parameter counting",n:9,lvl:"certain",
+ q:"What is the total number of trainable parameters in the pooling layers <span class='mono'>pool1</span> and <span class='mono'>pool2</span>?",
+ opts:["Depends on kernel size","0","Equal to the conv layers","2 (one per layer)"],a:1,
+ sol:"MaxPool has <b>no learnable weights</b> — it only selects the max in each window. Same for ReLU and Dropout. Answer: <b>0</b>."},
+
+{s:"B · Parameter counting",n:10,lvl:"high",
+ q:"How many parameters (with bias) does this first conv layer have?",
+ code:"conv1 = nn.Conv2d(3, 16, kernel_size=5, padding=2)",
+ opts:["1,200","1,216","400","2,416"],a:1,
+ sol:"(3·5·5 + 1)·16 = (75 + 1)·16 = 76·16 = <b>1,216</b>."},
+
+{s:"B · Parameter counting",n:11,lvl:"likely",
+ q:"10×10 grayscale images, 5-class classifier, both models bias-free. Which is true?<br><span class='step'>Model A: flatten to 100-vector → FC with 5 neurons. &nbsp; Model B: conv layer with five 10×10 filters.</span>",
+ opts:["p_A > p_B","p_A = p_B","p_A < p_B","Can't be compared"],a:1,
+ sol:"Model A: 100·5 = 500. Model B: 5 filters × (1·10·10) = 500. A 10×10 filter over a 10×10 image is just a full-image dot product — <b>p_A = p_B = 500</b>."},
+
+{s:"B · Parameter counting",n:12,lvl:"high",
+ q:"A CNN has <span class='mono'>conv1 = Conv2d(1,8,3)</span> and <span class='mono'>conv2 = Conv2d(8,16,3)</span>. What is the total number of convolution <b>filters</b> used?",
+ opts:["9","24","128","2"],a:1,
+ sol:"Number of filters in a conv layer = its <span class='mono'>out_channels</span>. So 8 + 16 = <b>24</b> filters total. (Careful: this asks filters, not parameters.)"},
+
+/* ---- C. Receptive field, padding, shapes ---- */
+{s:"C · Receptive field, padding & shapes",n:13,lvl:"certain",
+ q:"A CNN uses three consecutive 3×3 convolutions, stride 1, no pooling. What is the receptive field of a neuron in the third layer?",
+ opts:["3×3","5×5","7×7","9×9"],a:2,
+ sol:"RF = 1 + n·(K−1) = 1 + 3·(3−1) = 1 + 6 = <b>7×7</b>. Each 3×3 layer adds 2 to the receptive field."},
+
+{s:"C · Receptive field, padding & shapes",n:14,lvl:"certain",
+ q:"For 'same' padding (output size = input size) with stride 1, what padding is needed for a 5×5 filter and a 3×3 filter respectively?",
+ opts:["2 and 1","1 and 2","2 and 0","1 and 1"],a:0,
+ sol:"P = (K−1)/2. 5×5 → (5−1)/2 = <b>2</b>; 3×3 → (3−1)/2 = <b>1</b>."},
+
+{s:"C · Receptive field, padding & shapes",n:15,lvl:"high",
+ q:"A 32×32 input is convolved with a 5×5 filter, stride 1, padding 0. What is the output spatial size?",
+ opts:["32×32","30×30","28×28","27×27"],a:2,
+ sol:"(W − K + 2P)/S + 1 = (32 − 5 + 0)/1 + 1 = 27 + 1 = <b>28×28</b>."},
+
+{s:"C · Receptive field, padding & shapes",n:16,lvl:"likely",
+ q:"Input volume is 6×6×2. Apply (1) 2×2 max pooling, stride 2, then (2) a 1×1 convolution with 4 filters. Final output shape?",
+ opts:["3×3×2","3×3×4","6×6×4","3×3×8"],a:1,
+ sol:"Pooling: 6/2 = 3 → 3×3×2 (channels unchanged). 1×1 conv with 4 filters sets channels to 4, keeps spatial size → <b>3×3×4</b>."},
+
+/* ---- D. Forward pass by hand ---- */
+{s:"D · Forward pass by hand",n:17,lvl:"high",
+ q:"A two-layer MLP (no bias) is f(x) = W₂·ReLU(W₁x). With W₁ = [[2,−1],[1,−3]], W₂ = [1, 2], x = [3, 1]. Compute f(x).",
+ numeric:true,a:"5",
+ sol:"W₁x = [2·3 + (−1)·1, 1·3 + (−3)·1] = [5, 0]. ReLU([5,0]) = [5,0]. W₂·[5,0] = 1·5 + 2·0 = <b>5</b>."},
+
+{s:"D · Forward pass by hand",n:18,lvl:"certain",
+ q:"A network outputs σ(weighted input). If all weights are 0 and the input is the zero vector, what bias b makes the output 0.5?",
+ opts:["0.5","ln(5)","0  ( = ln 1 )","1"],a:2,
+ sol:"With zero weights and zero input, the pre-activation is just b, so output = σ(b). σ(b) = 0.5 ⇒ b = 0. (Given as ln(1) = 0.)"},
+
+{s:"D · Forward pass by hand",n:19,lvl:"high",
+ q:"For the net below with input x = [1, −1], what is the output (before any loss)?",
+ code:"fc1.weight = [[1, -1], [-0.5, 1]]   fc1.bias = [0, -0.5]\nh = ReLU(fc1(x))\nfc2.weight = [1, 0.5]              fc2.bias = [0]\ny = fc2(h)",
+ opts:["0","1","2","2.5"],a:2,
+ sol:"fc1(x) = [1·1 + (−1)·(−1) + 0,  −0.5·1 + 1·(−1) − 0.5] = [2, −2]. ReLU → [2, 0]. y = 1·2 + 0.5·0 = <b>2</b>."},
+
+{s:"D · Forward pass by hand",n:20,lvl:"high",
+ q:"Using the network from Q19 (output ŷ = 2) with MSE loss and target y = 1.5, compute the loss L = (ŷ − y)².",
+ numeric:true,a:"0.25",
+ sol:"L = (ŷ − y)² = (2 − 1.5)² = (0.5)² = <b>0.25</b>. (If a ½ factor is specified, it would be 0.125.)"},
+
+{s:"D · Forward pass by hand",n:21,lvl:"high",
+ q:"A 2-2-1 sigmoid net has fc1.weight = [[2,−1],[−1,2]], fc1.bias = [0,0], fc2.weight = [1,−1], fc2.bias = 0, with sigmoid after each layer. For x = [1, 0], the output y ≈ ?",
+ opts:["0.500","0.612","0.648","0.731"],a:2,
+ sol:"fc1(x) = [2, −1]. σ → [0.881, 0.269]. fc2 = 1·0.881 − 1·0.269 = 0.612. σ(0.612) = 1/(1+e^{−0.612}) ≈ <b>0.648</b>."},
+
+{s:"D · Forward pass by hand",n:22,lvl:"high",
+ q:"Softmax + cross-entropy. For one sample the logits are [2, 0, −1] over classes [0,1,2] and the true class is 0. Cross-entropy loss (natural log, 3 dp)?",
+ numeric:true,a:"0.170",
+ sol:"e² = 7.389, e⁰ = 1, e⁻¹ = 0.368, sum = 8.757. p₀ = 7.389/8.757 = 0.844. CE = −ln(0.844) ≈ <b>0.170</b>."},
+
+/* ---- E. Gradients / backprop ---- */
+{s:"E · Gradients & backprop",n:23,lvl:"high",
+ q:"For a single sigmoid neuron with binary cross-entropy loss, the gradient-descent update for the bias b is:",
+ opts:["b = b − η(y − ŷ²)","b = b − η(y² − ŷ)","b = b − η((ŷ − y)x)","b = b − η(ŷ − y)"],a:3,
+ sol:"For sigmoid + BCE, dL/dz = ŷ − y, and dz/db = 1, so dL/db = (ŷ − y). Update: <b>b ← b − η(ŷ − y)</b>. (The x factor appears only for weight updates, not the bias.)"},
+
+{s:"E · Gradients & backprop",n:24,lvl:"high",
+ q:"Output ŷ = 0.334, target = 0, so dL/dz_out = ŷ − target = 0.334. With fc2.weight = [1.0, −1.0], what is dL/dh (gradient w.r.t. the two hidden activations)?",
+ opts:["[0.334, 0.334]","[0.334, −0.334]","[−0.334, 0.334]","[0.111, −0.111]"],a:1,
+ sol:"dL/dh = dL/dz_out · W_out = 0.334 · [1, −1] = <b>[0.334, −0.334]</b>."},
+
+{s:"E · Gradients & backprop",n:25,lvl:"likely",
+ q:"Hidden neuron h₀ = ReLU(x₀·1 + x₁·(−1)). For which condition is it <b>not</b> activated (h₀ = 0)?",
+ opts:["x₀ ≥ x₁","x₀ = x₁","x₀ < x₁","x₀ ≤ x₁"],a:3,
+ sol:"h₀ = ReLU(x₀ − x₁). ReLU gives 0 whenever its input ≤ 0, i.e. x₀ − x₁ ≤ 0 ⇒ <b>x₀ ≤ x₁</b>."},
+
+/* ---- F. Concepts ---- */
+{s:"F · Core concepts",n:26,lvl:"certain",
+ q:"What is the primary benefit of wrapping an evaluation/prediction pass in <span class='mono'>torch.no_grad()</span>?",
+ opts:["It stops the optimizer from changing parameters.","It frees the model's parameters from GPU memory.","It disables building the computational graph, saving memory and speeding up execution.","It forces the model onto the CPU."],a:2,
+ sol:"Inside <span class='mono'>no_grad()</span> PyTorch doesn't track operations for autograd, so no graph is built — less memory, faster inference. It does not move devices or free parameters."},
+
+{s:"F · Core concepts",n:27,lvl:"high",
+ q:"Batch Normalization primarily helps by:",
+ opts:["Eliminating the need for nonlinear activations.","Reducing internal covariate shift and stabilizing gradients across layers.","Guaranteeing faster test-time inference.","Replacing the optimizer's momentum term."],a:1,
+ sol:"BN re-centers/re-scales intermediate activations, reducing internal covariate shift and keeping gradient magnitudes stable. It does not remove nonlinearities or replace optimizer features."},
+
+{s:"F · Core concepts",n:28,lvl:"high",
+ q:"Using <span class='mono'>torch.optim.SGD(params, lr=0.1, weight_decay=1e-4)</span>, the weight_decay term is equivalent to:",
+ opts:["Adding λ‖W‖₁ to the loss (L1).","Adding λ‖W‖²₂ to the loss (L2) and differentiating.","Clipping weights by λ each step.","Decaying the gradients by λ."],a:1,
+ sol:"weight_decay in SGD is the classic <b>L2 penalty</b>: it adds λ‖W‖²₂ to the loss, whose gradient shrinks weights toward zero each step."},
+
+{s:"F · Core concepts",n:29,lvl:"high",
+ q:"With <span class='mono'>drop = nn.Dropout(p=0.5)</span>, which statement is correct?",
+ opts:["Output in training is all zeros.","Eval output equals x scaled by (1−p).","In training it keeps a random ~50% of units and scales survivors by 1/(1−p); in eval it's identity.","Eval randomly drops units too."],a:2,
+ sol:"During training, units are zeroed with prob p and survivors are scaled by 1/(1−p) to preserve expected value. In eval mode Dropout is an identity map (no dropping)."},
+
+{s:"F · Core concepts",n:30,lvl:"high",
+ q:"Which model definition will actually have its weights updated by SGD during training?",
+ code:"# Model A\nself.W = torch.randn(10, 5, requires_grad=True)\n\n# Model B\nself.W = nn.Parameter(torch.randn(10, 5))\n\n# Model C\nself.W = torch.randn(10, 5)",
+ opts:["Model A","Model B","Model C","All three"],a:1,
+ sol:"Only tensors wrapped in <span class='mono'>nn.Parameter</span> are registered in <span class='mono'>model.parameters()</span>, so only they are seen by the optimizer. Model A's tensor tracks gradients but isn't registered; Model C has none. <b>Model B</b>."},
+
+{s:"F · Core concepts",n:31,lvl:"high",
+ q:"An Inception module's four branches output 28×28×64, 28×28×128, 28×28×32 and 28×28×32. After depth concatenation, the output shape is:",
+ opts:["112×28×128","28×112×256","28×28×256","112×112×256"],a:2,
+ sol:"Depth concatenation keeps H×W fixed and <b>adds channels</b>: 64+128+32+32 = 256 → <b>28×28×256</b>."},
+
+{s:"F · Core concepts",n:32,lvl:"certain",
+ q:"Your model is on CUDA but the input batch defaults to CPU, causing a device-mismatch RuntimeError on the forward pass. Which single line fixes it?",
+ code:"device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\nmodel = nn.Linear(64, 10).to(device)\ninput_batch = torch.randn(32, 64)   # on CPU\n# --- BLANK ---\noutputs = model(input_batch)",
+ opts:["model.cuda()","input_batch.cuda()","input_batch = input_batch.requires_grad_(True)","input_batch = input_batch.to(device)"],a:3,
+ sol:"The tensor method returns a new tensor and must be reassigned. <span class='mono'>input_batch = input_batch.to(device)</span> moves the data to the same device as the model. <span class='mono'>input_batch.cuda()</span> without reassignment is discarded."},
+];
+
+/* ---------- render ---------- */
+const topicsEl=document.getElementById('topics');
+TOPICS.forEach(([name,pct])=>{
+  const r=document.createElement('div');r.className='trow';
+  r.innerHTML=`<span class="tname">${name}</span>
+    <span class="tbar"><span class="tfill" style="width:${pct}%"></span></span>
+    <span class="tpct">${pct}%</span>`;
+  topicsEl.appendChild(r);
+});
+
+const cheatEl=document.getElementById('cheat');
+CHEAT.forEach(([t,f])=>{
+  const d=document.createElement('div');d.className='frow';
+  d.innerHTML=`<b>${t}</b><span class="mono">${f}</span>`;
+  cheatEl.appendChild(d);
+});
+
+const paper=document.getElementById('paper');
+const LVLNAME={certain:"Almost certain",high:"High chance",likely:"Likely"};
+let lastSec="";
+const cards=[];
+QS.forEach((item,qi)=>{
+  if(item.s!==lastSec){
+    lastSec=item.s;
+    const [kx,...rest]=item.s.split(" · ");
+    const sec=document.createElement('div');sec.className='sec';
+    sec.innerHTML=`<span class="kx">${kx}</span><h3>${rest.join(" · ")}</h3>`;
+    paper.appendChild(sec);
+  }
+  const card=document.createElement('div');card.className='q';
+  let inner=`<div class="qhead"><span class="qnum">Q${item.n}</span>
+    <span class="chip c-${item.lvl}">${LVLNAME[item.lvl]}</span></div>
+    <p class="qtext">${item.q}</p>`;
+  if(item.code) inner+=`<pre class="code">${escapeHtml(item.code)}</pre>`;
+
+  if(item.numeric){
+    inner+=`<div class="numbox">Numeric answer — work it out, then reveal.</div>`;
+  }else{
+    inner+=`<div class="opts">`;
+    item.opts.forEach((o,oi)=>{
+      const key=String.fromCharCode(65+oi);
+      inner+=`<div class="opt" data-oi="${oi}">
+        <span class="k">${key}</span><span>${o}</span><span class="tick"></span></div>`;
+    });
+    inner+=`</div>`;
+  }
+  inner+=`<button class="reveal">Show solution</button>
+    <div class="sol"><p class="ans"></p><p class="why">${item.sol}</p></div>`;
+  card.innerHTML=inner;
+
+  // option selection
+  let picked=-1;
+  const optEls=card.querySelectorAll('.opt');
+  optEls.forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(card.dataset.revealed==="1") return;
+      picked=+el.dataset.oi;
+      optEls.forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+    });
+  });
+
+  const btn=card.querySelector('.reveal');
+  const sol=card.querySelector('.sol');
+  const ansP=card.querySelector('.ans');
+  function reveal(on){
+    if(on){
+      sol.classList.add('show');btn.classList.add('on');btn.textContent="Hide solution";
+      card.dataset.revealed="1";
+      if(item.numeric){ ansP.textContent="Answer: "+item.a; }
+      else{
+        ansP.textContent="Correct: "+String.fromCharCode(65+item.a)+" — "+item.opts[item.a];
+        optEls.forEach(el=>{
+          const oi=+el.dataset.oi;
+          if(oi===item.a) el.classList.add('correct');
+          else if(oi===picked) el.classList.add('wrongpick');
+        });
+      }
+    }else{
+      sol.classList.remove('show');btn.classList.remove('on');btn.textContent="Show solution";
+      card.dataset.revealed="0";
+      optEls.forEach(el=>el.classList.remove('correct','wrongpick'));
+    }
+    updateProg();
+  }
+  btn.addEventListener('click',()=>reveal(card.dataset.revealed!=="1"));
+  card._reveal=reveal;
+  card._resetPick=()=>{picked=-1;optEls.forEach(x=>x.classList.remove('sel'));};
+  card.dataset.revealed="0";
+  cards.push(card);
+  paper.appendChild(card);
+});
+
+function updateProg(){
+  const done=cards.filter(c=>c.dataset.revealed==="1").length;
+  document.getElementById('prog').textContent=`${done} / ${cards.length} revealed`;
+}
+document.getElementById('revealAll').onclick=()=>cards.forEach(c=>c._reveal(true));
+document.getElementById('hideAll').onclick=()=>cards.forEach(c=>c._reveal(false));
+document.getElementById('reset').onclick=()=>{cards.forEach(c=>{c._reveal(false);c._resetPick();});};
+
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+updateProg();
+</script>
+</body>
+</html>
